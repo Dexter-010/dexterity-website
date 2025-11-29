@@ -1,0 +1,36 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: dexterity-backend
+  labels:
+    app: dexterity
+    component: backend
+spec:
+  type: ClusterIP
+  ports:
+    - port: 4000
+      targetPort: 4000
+      protocol: TCP
+      name: http
+  selector:
+    app: dexterity
+    component: backend
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dexterity-frontend
+  labels:
+    app: dexterity
+    component: frontend
+spec:
+  type: ClusterIP
+  ports:
+    - port: 3000
+      targetPort: 3000
+      protocol: TCP
+      name: http
+  selector:
+    app: dexterity
+    component: frontend

@@ -1,0 +1,112 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --bg-black: #000000;
+    --bg-gray-900: #111827;
+    --bg-gray-800: #1f2937;
+    --dex-cyan-300: #566266;
+    --dex-cyan-400: #616768;
+    --dex-cyan-600: #676c6d;
+    --dex-cyan-700: #0e7490;
+    --dex-cyan-900: #164e63;
+    --dex-blue-400: #919497;
+    --dex-blue-600: #adadad;
+    --dex-purple-400: #88848b;
+    --dex-purple-600: #8a888b;
+    --gray-200: #80858d;
+    --gray-300: #d1d5db;
+    --gray-400: #9ca3af;
+    --gray-500: #6b7280;
+    --kali-blue: #747677;
+    --kali-cyan: #818688;
+    --kali-navy: #0f1a2c;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-dex-black text-white;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@layer components {
+  .gradient-text {
+    @apply bg-gradient-to-r from-dex-cyan-400 via-dex-blue-400 to-dex-purple-400 bg-clip-text text-transparent;
+  }
+
+  .glass-effect {
+    @apply backdrop-blur-xl bg-black/50 border border-dex-cyan-900/30;
+  }
+
+  .card-hover {
+    @apply transition-all duration-300 hover:shadow-glow-md hover:-translate-y-1;
+  }
+
+  .btn-primary {
+    @apply px-6 py-3 rounded-lg font-semibold transition-all duration-300;
+    @apply bg-gradient-to-r from-dex-cyan-600 to-dex-blue-600;
+    @apply hover:shadow-glow-md hover:scale-105;
+    @apply focus:outline-none focus:ring-2 focus:ring-dex-cyan-400 focus:ring-offset-2 focus:ring-offset-dex-black;
+  }
+
+  .btn-secondary {
+    @apply px-6 py-3 rounded-lg font-semibold transition-all duration-300;
+    @apply border border-dex-cyan-600 text-dex-cyan-400;
+    @apply hover:bg-dex-cyan-600/10 hover:shadow-glow-sm;
+    @apply focus:outline-none focus:ring-2 focus:ring-dex-cyan-400 focus:ring-offset-2 focus:ring-offset-dex-black;
+  }
+
+  .input-field {
+    @apply w-full px-4 py-3 rounded-lg;
+    @apply bg-dex-gray-900 border border-dex-gray-800;
+    @apply text-white placeholder-gray-400;
+    @apply focus:outline-none focus:ring-2 focus:ring-dex-cyan-400 focus:border-transparent;
+    @apply transition-all duration-300;
+  }
+
+  .section-padding {
+    @apply px-6 py-16 md:px-12 md:py-24 lg:px-24;
+  }
+
+  .container-custom {
+    @apply max-w-7xl mx-auto px-6 md:px-12 lg:px-24;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--dex-cyan-600) var(--bg-gray-900);
+  }
+
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: var(--bg-gray-900);
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background: var(--dex-cyan-600);
+    border-radius: 4px;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background: var(--dex-cyan-400);
+  }
+}

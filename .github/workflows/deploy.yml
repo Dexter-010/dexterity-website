@@ -1,0 +1,46 @@
+name: Deploy to Production
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  deploy:
+    name: Deploy to Kubernetes
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure kubectl
+        uses: azure/k8s-set-context@v3
+        with:
+          method: kubeconfig
+          kubeconfig: ${{ secrets.KUBE_CONFIG }}
+
+      - name: Deploy to Kubernetes
+        run: |
+          kubectl apply -f infra/kubernetes/deployment.yaml
+          kubectl apply -f infra/kubernetes/service.yaml
+          kubectl apply -f infra/kubernetes/ingress.yaml
+          kubectl apply -f infra/kubernetes/hpa.yaml
+
+      - name: Verify deployment
+        run: |
+          kubectl rollout status deployment/dexterity-backend
+          kubectl rollout status deployment/dexterity-frontend
+
+      - name: Run database migrations
+        run: |
+          kubectl exec -it deployment/dexterity-backend -- npm run db:migrate:deploy
+
+      - name: Notify deployment
+        if: always()
+        uses: 8398a7/action-slack@v3
+        with:
+          status: ${{ job.status }}
+          text: 'Deployment to production: ${{ job.status }}'
+          webhook_url: ${{ secrets.SLACK_WEBHOOK }}

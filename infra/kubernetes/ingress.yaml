@@ -1,0 +1,49 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: dexterity-ingress
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/rate-limit: "100"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - dexterity.it
+        - www.dexterity.it
+        - api.dexterity.it
+      secretName: dexterity-tls
+  rules:
+    # Frontend
+    - host: dexterity.it
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: dexterity-frontend
+                port:
+                  number: 3000
+    - host: www.dexterity.it
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: dexterity-frontend
+                port:
+                  number: 3000
+    # Backend API
+    - host: api.dexterity.it
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: dexterity-backend
+                port:
+                  number: 4000

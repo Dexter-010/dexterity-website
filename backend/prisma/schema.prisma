@@ -1,0 +1,192 @@
+// Prisma schema file
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  EDITOR
+  ADMIN
+}
+
+enum Difficulty {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum ResourceType {
+  LINK
+  FILE
+  VIDEO
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      UserRole @default(USER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  auditLogs AuditLog[]
+
+  @@index([email])
+  @@map("users")
+}
+
+model Service {
+  id          String   @id @default(uuid())
+  slug        String   @unique
+  title       String
+  summary     String
+  body        String   @db.Text
+  priceModel  String
+  tags        String[]
+  thumbnail   String?
+  published   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([slug])
+  @@index([published])
+  @@map("services")
+}
+
+model Course {
+  id                      String   @id @default(uuid())
+  slug                    String   @unique
+  title                   String
+  summary                 String
+  content                 String   @db.Text
+  duration                Int // in minutes
+  difficulty              Difficulty
+  thumbnail               String?
+  tags                    String[]
+  progressTrackingEnabled Boolean  @default(true)
+  published               Boolean  @default(false)
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+
+  // Relations
+  modules   CourseModule[]
+  resources CourseResource[]
+  labs      CourseLab[]
+  docs      Doc[]
+
+  @@index([slug])
+  @@index([difficulty])
+  @@index([published])
+  @@map("courses")
+}
+
+model CourseModule {
+  id          String   @id @default(uuid())
+  courseId    String
+  title       String
+  description String   @db.Text
+  duration    Int // in minutes
+  order       Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@index([courseId])
+  @@map("course_modules")
+}
+
+model CourseResource {
+  id        String       @id @default(uuid())
+  courseId  String
+  title     String
+  type      ResourceType
+  url       String
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  // Relations
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@index([courseId])
+  @@map("course_resources")
+}
+
+model CourseLab {
+  id          String   @id @default(uuid())
+  courseId    String
+  title       String
+  description String   @db.Text
+  url         String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@index([courseId])
+  @@map("course_labs")
+}
+
+model Doc {
+  id              String   @id @default(uuid())
+  slug            String   @unique
+  title           String
+  summary         String
+  content         String   @db.Text
+  tags            String[]
+  relatedCourseId String?
+  published       Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  // Relations
+  relatedCourse Course? @relation(fields: [relatedCourseId], references: [id], onDelete: SetNull)
+
+  @@index([slug])
+  @@index([relatedCourseId])
+  @@index([published])
+  @@map("docs")
+}
+
+model ContactMessage {
+  id        String   @id @default(uuid())
+  name      String
+  email     String
+  subject   String
+  message   String   @db.Text
+  category  String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([read])
+  @@index([createdAt])
+  @@map("contact_messages")
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String
+  action    String
+  resource  String
+  resourceId String?
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([resource])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
